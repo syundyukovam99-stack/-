@@ -1,0 +1,316 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.kb{padding:10px 0;min-height:500px}
+.kb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kb-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.btn-add-main{height:30px;padding:0 12px;font-size:12px;border:0.5px solid #1D9E75;border-radius:var(--border-radius-md);background:#1D9E75;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px}
+.btn-add-main:hover{background:#0F6E56}
+.period-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.period-row span{font-size:12px;color:var(--color-text-secondary)}
+.period-row input[type=date],.period-row select{height:28px;font-size:12px;padding:0 6px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.tab-row{display:flex;margin-bottom:10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tab-btn{padding:5px 14px;font-size:12px;border:none;background:none;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.tab-btn.active{color:var(--color-text-primary);border-bottom:2px solid #1D9E75;font-weight:500}
+.kb-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.kb-bar input[type=text]{flex:1;min-width:140px;height:28px;font-size:12px;padding:0 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.kb-bar select{height:28px;font-size:12px;padding:0 6px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.board-scroll{overflow-x:auto;padding-bottom:6px}
+.board{display:flex;gap:8px;min-width:max-content;align-items:flex-start}
+.col{width:200px;flex-shrink:0;border-radius:var(--border-radius-lg);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);padding:7px}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;padding:0 2px}
+.col-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.col-count{font-size:10px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:1px 6px;color:var(--color-text-secondary)}
+.col-body{min-height:50px;display:flex;flex-direction:column;gap:5px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 9px;cursor:grab}
+.card:hover{border-color:var(--color-border-secondary)}
+.card.dragging{opacity:.4;cursor:grabbing}
+.card.overdue{border:1.5px solid #E24B4A}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;margin-bottom:4px}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-primary);line-height:1.3;flex:1}
+.prio-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.card-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cmeta{font-size:10px;color:var(--color-text-secondary);display:flex;align-items:center;gap:2px}
+.cmeta.ov{color:#E24B4A}
+.flag-icon{color:#EF9F27;font-size:12px}
+.col.drag-over>.col-body{outline:1.5px dashed #1D9E75;border-radius:var(--border-radius-md);background:rgba(29,158,117,.05)}
+.ctx-menu{position:fixed;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);z-index:9999;min-width:170px;padding:3px 0;font-size:12px}
+.ctx-item{padding:6px 12px;cursor:pointer;color:var(--color-text-primary);display:flex;align-items:center;gap:7px}
+.ctx-item:hover{background:var(--color-background-secondary)}
+.ctx-sep{height:0.5px;background:var(--color-border-tertiary);margin:2px 0}
+.overlay{min-height:600px;background:rgba(0,0,0,.38);display:flex;align-items:flex-start;justify-content:center;padding-top:30px;border-radius:var(--border-radius-lg)}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-secondary);padding:22px 24px;width:380px;max-width:95%}
+.modal-head{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.modal-head i{color:#1D9E75;font-size:18px}
+.modal-head h3{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.fl{margin-bottom:13px}
+.fl label{display:block;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.fl input,.fl select,.fl textarea{width:100%;font-size:13px;padding:8px 10px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);line-height:1.4}
+.fl input:focus,.fl select:focus,.fl textarea:focus{outline:none;border-color:#1D9E75}
+.fl textarea{resize:vertical;height:72px}
+.prio-select-wrap{display:flex;align-items:center;gap:8px}
+.prio-select-wrap .prio-dot{width:10px;height:10px;flex-shrink:0}
+.prio-select-wrap select{flex:1}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.assignee-list{border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);overflow:hidden;margin-top:4px}
+.assignee-opt{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;font-size:12px;color:var(--color-text-primary)}
+.assignee-opt:hover{background:var(--color-background-secondary)}
+.assignee-opt.selected{background:#E1F5EE;border:1px solid #1D9E75;border-radius:var(--border-radius-md);margin:3px;padding:5px 8px}
+.avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;flex-shrink:0}
+.mbts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:0.5px solid var(--color-border-tertiary)}
+.mbts button{height:34px;padding:0 18px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.mbts .bsave{background:#1D9E75;border-color:#1D9E75;color:#fff;font-weight:500}
+.mbts .bsave:hover{background:#0F6E56}
+</style>
+
+<div class="kb">
+  <h2 class="sr-only">Канбан-доска — управление задачами подразделения</h2>
+
+  <div class="kb-head">
+    <span class="kb-title">Канбан-доска</span>
+    <button class="btn-add-main" onclick="openNewCard()"><i class="ti ti-plus" aria-hidden="true"></i> Добавить задачу</button>
+  </div>
+
+  <div class="period-row">
+    <span>Период:</span>
+    <input type="date" id="date-from" value="2025-05-01">
+    <span>—</span>
+    <input type="date" id="date-to" value="2025-10-31">
+    <span style="margin-left:8px">Группа:</span>
+    <select><option>Отдел продаж</option><option>Разработка</option><option>Бухгалтерия</option></select>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('tasks')">Задачи</button>
+    <button class="tab-btn" onclick="setTab('dept')">Задачи подразделения</button>
+    <button class="tab-btn" onclick="setTab('settings')"><i class="ti ti-settings" aria-hidden="true"></i> Настройки</button>
+  </div>
+
+  <div id="tab-tasks">
+    <div class="kb-bar">
+      <input type="text" placeholder="Поиск по теме..." id="search-input" oninput="renderBoard()">
+      <select id="fp" onchange="renderBoard()">
+        <option value="">Все приоритеты</option>
+        <option value="critical">Критический</option>
+        <option value="high">Высокий</option>
+        <option value="medium">Средний</option>
+        <option value="low">Низкий</option>
+      </select>
+      <select id="fa" onchange="renderBoard()">
+        <option value="">Все исполнители</option>
+        <option>Иванов А.</option><option>Петрова М.</option><option>Соколов Д.</option><option>Лебедева Е.</option>
+      </select>
+    </div>
+    <div class="board-scroll"><div class="board" id="board"></div></div>
+  </div>
+
+  <div id="tab-dept" style="display:none">
+    <div style="display:flex;flex-direction:column;gap:10px" id="dept-view"></div>
+  </div>
+
+  <div id="tab-settings" style="display:none;padding:6px 0">
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Видимость столбцов:</p>
+    <div id="col-toggles" style="display:flex;flex-direction:column;gap:7px"></div>
+  </div>
+</div>
+
+<div id="modal-wrap" style="display:none;padding:0">
+  <div class="overlay"><div class="modal" id="modal-content"></div></div>
+</div>
+
+<div id="ctx-menu" class="ctx-menu" style="display:none"></div>
+
+<script>
+const COLS=[
+  {id:'overdue',title:'Просроченные',color:'#E24B4A'},
+  {id:'planned',title:'Запланировано',color:'#888780'},
+  {id:'inprogress',title:'В работе',color:'#1D9E75'},
+  {id:'waiting',title:'Ожидаю ответа',color:'#EF9F27'},
+  {id:'done',title:'Завершено',color:'#3B6D11'},
+  {id:'cancelled',title:'Отменено',color:'#B4B2A9'},
+];
+const PRIO_COLORS={critical:'#E24B4A',high:'#EF9F27',medium:'#1D9E75',low:'#888780'};
+const PRIO_LABELS={critical:'Критический',high:'Высокий',medium:'Средний',low:'Низкий'};
+const ASSIGNEES=[
+  {name:'Иванов А.',initials:'ИА',color:'#EEEDFE',tc:'#3C3489'},
+  {name:'Петрова М.',initials:'ПМ',color:'#E1F5EE',tc:'#085041'},
+  {name:'Соколов Д.',initials:'СД',color:'#FAEEDA',tc:'#633806'},
+  {name:'Лебедева Е.',initials:'ЛЕ',color:'#FAECE7',tc:'#712B13'},
+];
+let vis={};COLS.forEach(c=>{vis[c.id]=true});
+let cards=[
+  {id:1,title:'Обновить API авторизации',assignee:'Иванов А.',created:'2025-04-10',deadline:'2025-05-28',priority:'critical',col:'overdue',stalled:false,desc:'Обновить токены и методы авторизации до новой версии.'},
+  {id:2,title:'Подготовить отчёт за квартал',assignee:'Петрова М.',created:'2025-04-15',deadline:'2025-05-27',priority:'high',col:'overdue',stalled:false,desc:''},
+  {id:3,title:'Разработать макеты главной страницы',assignee:'Лебедева Е.',created:'2025-05-01',deadline:'2025-06-05',priority:'high',col:'planned',stalled:false,desc:''},
+  {id:4,title:'Согласовать договор с контрагентом',assignee:'Соколов Д.',created:'2025-05-05',deadline:'2025-06-07',priority:'medium',col:'planned',stalled:false,desc:''},
+  {id:5,title:'Провести код-ревью PR #48',assignee:'Иванов А.',created:'2025-05-10',deadline:'2025-06-03',priority:'medium',col:'inprogress',stalled:false,desc:''},
+  {id:6,title:'Настроить CI/CD пайплайн',assignee:'Соколов Д.',created:'2025-05-08',deadline:'2025-06-10',priority:'high',col:'inprogress',stalled:true,desc:'Задача завязана на ответ от DevOps-команды.'},
+  {id:7,title:'Получить подпись директора',assignee:'Петрова М.',created:'2025-05-12',deadline:'2025-06-02',priority:'medium',col:'waiting',stalled:false,desc:''},
+  {id:8,title:'Уточнить требования к модулю',assignee:'Лебедева Е.',created:'2025-05-14',deadline:'2025-06-08',priority:'low',col:'waiting',stalled:true,desc:''},
+  {id:9,title:'Запустить рекламную кампанию',assignee:'Петрова М.',created:'2025-04-20',deadline:'2025-05-20',priority:'low',col:'done',stalled:false,desc:''},
+  {id:10,title:'Архивировать старые документы',assignee:'Соколов Д.',created:'2025-04-18',deadline:'2025-05-15',priority:'low',col:'cancelled',stalled:false,desc:''},
+];
+let nid=11,dragId=null;
+const pOrd={critical:0,high:1,medium:2,low:3};
+function isOv(c){return new Date(c.deadline)<new Date('2025-05-30')&&c.col!=='done'&&c.col!=='cancelled'}
+function filtered(){
+  const s=document.getElementById('search-input')?.value.toLowerCase()||'';
+  const fp=document.getElementById('fp')?.value||'';
+  const fa=document.getElementById('fa')?.value||'';
+  return cards.filter(c=>{
+    if(s&&!c.title.toLowerCase().includes(s))return false;
+    if(fp&&c.priority!==fp)return false;
+    if(fa&&c.assignee!==fa)return false;
+    return true;
+  });
+}
+function fmtDate(d){if(!d)return'';const p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+function renderBoard(){
+  const b=document.getElementById('board');if(!b)return;
+  const f=filtered();b.innerHTML='';
+  COLS.forEach(col=>{
+    if(!vis[col.id])return;
+    const cc=f.filter(c=>c.col===col.id).sort((a,b)=>pOrd[a.priority]-pOrd[b.priority]);
+    const ce=document.createElement('div');ce.className='col';ce.dataset.col=col.id;
+    ce.innerHTML=`<div class="col-header"><span class="col-title" style="color:${col.color}">${col.title}</span><span class="col-count">${cc.length}</span></div><div class="col-body"></div>`;
+    const body=ce.querySelector('.col-body');
+    cc.forEach(card=>{
+      const ov=isOv(card);
+      const el=document.createElement('div');
+      el.className='card'+(ov?' overdue':'');el.dataset.id=card.id;el.draggable=true;
+      el.innerHTML=`<div class="card-top"><span class="card-title">${card.title}</span><span class="prio-dot" style="background:${PRIO_COLORS[card.priority]}" title="${PRIO_LABELS[card.priority]}"></span></div>
+      <div class="card-meta">
+        <span class="cmeta"><i class="ti ti-user" style="font-size:10px" aria-hidden="true"></i> ${card.assignee}</span>
+        <span class="cmeta ${ov?'ov':''}"><i class="ti ti-calendar" style="font-size:10px" aria-hidden="true"></i> ${fmtDate(card.deadline)}</span>
+        ${card.stalled?'<span class="flag-icon"><i class="ti ti-flag" aria-hidden="true"></i></span>':''}
+      </div>`;
+      el.addEventListener('dragstart',e=>{dragId=card.id;el.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+      el.addEventListener('dragend',()=>{el.classList.remove('dragging');document.querySelectorAll('.col').forEach(c=>c.classList.remove('drag-over'))});
+      el.addEventListener('contextmenu',e=>{e.preventDefault();showCtx(e,card.id)});
+      el.addEventListener('dblclick',()=>openEdit(card.id));
+      body.appendChild(el);
+    });
+    ce.addEventListener('dragover',e=>{e.preventDefault();ce.classList.add('drag-over')});
+    ce.addEventListener('dragleave',()=>ce.classList.remove('drag-over'));
+    ce.addEventListener('drop',e=>{e.preventDefault();ce.classList.remove('drag-over');if(dragId!==null){const c=cards.find(x=>x.id===dragId);if(c)c.col=col.id;dragId=null;renderBoard()}});
+    b.appendChild(ce);
+  });
+}
+function showCtx(e,id){
+  const m=document.getElementById('ctx-menu');
+  m.innerHTML=`<div class="ctx-item" onclick="openEdit(${id})"><i class="ti ti-edit" aria-hidden="true"></i> Редактировать</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="toggleStalled(${id})"><i class="ti ti-flag" aria-hidden="true"></i> Пометить «Зависла»</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" style="color:#E24B4A" onclick="delCard(${id})"><i class="ti ti-trash" aria-hidden="true"></i> Удалить</div>`;
+  m.style.left=Math.min(e.clientX,window.innerWidth-190)+'px';
+  m.style.top=Math.min(e.clientY,window.innerHeight-140)+'px';
+  m.style.display='block';
+}
+document.addEventListener('click',()=>document.getElementById('ctx-menu').style.display='none');
+function toggleStalled(id){const c=cards.find(x=>x.id===id);if(c){c.stalled=!c.stalled;renderBoard()}}
+function delCard(id){cards=cards.filter(c=>c.id!==id);renderBoard()}
+
+function getPrioDot(p){return`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${PRIO_COLORS[p]};vertical-align:middle;margin-right:6px"></span>`}
+
+function buildModal(c,isNew){
+  const assigneeListHtml=ASSIGNEES.map(a=>{
+    const sel=c.assignee===a.name;
+    return`<div class="assignee-opt${sel?' selected':''}" data-name="${a.name}" onclick="toggleAssignee('${a.name}',this)">
+      <span class="avatar" style="background:${a.color};color:${a.tc}">${a.initials}</span>
+      ${a.name}
+    </div>`;
+  }).join('');
+  return`<div class="modal-head"><i class="ti ti-edit" aria-hidden="true"></i><h3>${isNew?'Новая задача':'Редактирование'}</h3></div>
+  <div class="fl"><label>Название</label><input id="m-title" value="${c.title||''}" placeholder="Введите название задачи"></div>
+  <div class="fl"><label>Описание</label><textarea id="m-desc" placeholder="Описание задачи...">${c.desc||''}</textarea></div>
+  <div class="two-col">
+    <div class="fl">
+      <label>Приоритет</label>
+      <div class="prio-select-wrap">
+        <span id="prio-dot-preview" class="prio-dot" style="background:${PRIO_COLORS[c.priority||'medium']}"></span>
+        <select id="m-priority" onchange="document.getElementById('prio-dot-preview').style.background={critical:'#E24B4A',high:'#EF9F27',medium:'#1D9E75',low:'#888780'}[this.value]">
+          ${Object.entries(PRIO_LABELS).map(([v,l])=>`<option value="${v}" ${(c.priority||'medium')===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="fl"><label>Колонка</label><select id="m-col">${COLS.map(col=>`<option value="${col.id}" ${(c.col||'planned')===col.id?'selected':''}>${col.title}</option>`).join('')}</select></div>
+  </div>
+  <div class="two-col">
+    <div class="fl"><label>Дата создания</label><input type="date" id="m-created" value="${c.created||new Date().toISOString().slice(0,10)}"></div>
+    <div class="fl"><label>Дедлайн</label><input type="date" id="m-deadline" value="${c.deadline||''}"></div>
+  </div>
+  <div class="fl">
+    <label>Исполнители</label>
+    <div class="assignee-list" id="assignee-list">${assigneeListHtml}</div>
+  </div>
+  <div class="mbts">
+    <button onclick="closeModal()">Отмена</button>
+    <button class="bsave" onclick="${isNew?'createCard()':'saveEdit('+c.id+')'}">Сохранить</button>
+  </div>`;
+}
+function toggleAssignee(name,el){
+  document.querySelectorAll('.assignee-opt').forEach(o=>{o.classList.remove('selected')});
+  el.classList.add('selected');
+}
+function getSelectedAssignee(){
+  const sel=document.querySelector('.assignee-opt.selected');
+  return sel?sel.dataset.name:ASSIGNEES[0].name;
+}
+function openEdit(id){
+  const c=cards.find(x=>x.id===id);if(!c)return;
+  document.getElementById('modal-content').innerHTML=buildModal(c,false);
+  document.getElementById('modal-wrap').style.display='block';
+}
+function openNewCard(){
+  document.getElementById('modal-content').innerHTML=buildModal({},true);
+  document.getElementById('modal-wrap').style.display='block';
+}
+function saveEdit(id){
+  const c=cards.find(x=>x.id===id);if(!c)return;
+  c.title=document.getElementById('m-title').value;
+  c.desc=document.getElementById('m-desc').value;
+  c.assignee=getSelectedAssignee();
+  c.created=document.getElementById('m-created').value;
+  c.deadline=document.getElementById('m-deadline').value;
+  c.priority=document.getElementById('m-priority').value;
+  c.col=document.getElementById('m-col').value;
+  closeModal();renderBoard();
+}
+function createCard(){
+  const t=document.getElementById('m-title').value.trim();if(!t)return;
+  cards.push({id:nid++,title:t,desc:document.getElementById('m-desc').value,assignee:getSelectedAssignee(),created:document.getElementById('m-created').value,deadline:document.getElementById('m-deadline').value,priority:document.getElementById('m-priority').value,col:document.getElementById('m-col').value,stalled:false});
+  closeModal();renderBoard();
+}
+function closeModal(){document.getElementById('modal-wrap').style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function setTab(t){
+  ['tasks','dept','settings'].forEach(n=>{document.getElementById('tab-'+n).style.display=t===n?'':'none'});
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['tasks','dept','settings'][i]===t));
+  if(t==='dept')renderDept();
+  if(t==='settings')renderSettings();
+}
+function renderDept(){
+  const dv=document.getElementById('dept-view');if(!dv)return;dv.innerHTML='';
+  ASSIGNEES.forEach(a=>{
+    const ac=cards.filter(c=>c.assignee===a.name);
+    if(!ac.length)return;
+    const d=document.createElement('div');
+    d.style.cssText='border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:9px 12px;background:var(--color-background-primary)';
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="avatar" style="width:28px;height:28px;font-size:10px;background:${a.color};color:${a.tc}">${a.initials}</span><span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">${a.name}</span><span style="font-size:11px;color:var(--color-text-secondary)">${ac.length} задач</span></div><div style="display:flex;gap:5px;flex-wrap:wrap">${ac.map(c=>`<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)">${c.title.length>30?c.title.slice(0,30)+'…':c.title}</span>`).join('')}</div>`;
+    dv.appendChild(d);
+  });
+}
+function renderSettings(){
+  const ct=document.getElementById('col-toggles');if(!ct)return;ct.innerHTML='';
+  COLS.forEach(col=>{
+    const row=document.createElement('label');
+    row.style.cssText='display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;color:var(--color-text-primary)';
+    row.innerHTML=`<input type="checkbox" ${vis[col.id]?'checked':''} style="width:auto"> ${col.title}`;
+    row.querySelector('input').addEventListener('change',e=>{vis[col.id]=e.target.checked;renderBoard()});
+    ct.appendChild(row);
+  });
+}
+renderBoard();
+</script>
